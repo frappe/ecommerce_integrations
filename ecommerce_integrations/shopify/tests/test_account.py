@@ -446,10 +446,33 @@ class TestWebhookRouting(IntegrationTestCase):
 	def test_webhook_from_an_unknown_or_disabled_shop_is_refused(self):
 		from ecommerce_integrations.shopify.connection import _get_webhook_account
 
-		for shop_domain in ("unknown.myshopify.com", "retired.myshopify.com", None):
-			with patch("ecommerce_integrations.shopify.connection.create_shopify_log") as log:
-				self.assertRaises(frappe.ValidationError, _get_webhook_account, self.request(shop_domain))
-				log.assert_called_once()
+		def refused_log(shop_domain, secret=None):
+			request = self.request(shop_domain, secret=secret)
+			request.headers["X-Shopify-Topic"] = "orders/cancelled"
+			# keep the log in the test transaction
+			with patch.object(frappe.db, "commit"):
+				self.assertRaises(frappe.ValidationError, _get_webhook_account, request)
+			return frappe.get_last_doc("Ecommerce Integration Log", {"integration": MODULE_NAME})
+
+		# a request signed by a disabled account is logged for a retry once it is enabled again
+		log = refused_log("retired.myshopify.com", secret="secret-retired")
+		self.assertEqual(log.status, "Error")
+		self.assertEqual(log.request_data, '{"id": 1}')
+		self.assertEqual(log.shopify_account, "retired.myshopify.com")
+		self.assertEqual(log.method, EVENT_MAPPER["orders/cancelled"])
+
+		# a retry runs the body unchecked, so unsigned or forged requests are not retryable, and
+		# a request from an unknown shop cannot be attributed to a store
+		for shop_domain, secret in (
+			("retired.myshopify.com", None),
+			("retired.myshopify.com", "forged"),
+			("unknown.myshopify.com", "secret-one"),
+			(None, None),
+		):
+			log = refused_log(shop_domain, secret)
+			self.assertEqual(log.request_data, '{"id": 1}')
+			self.assertFalse(log.shopify_account)
+			self.assertFalse(log.method)
 
 	def test_signature_is_checked_with_the_secret_of_the_sending_shop(self):
 		from ecommerce_integrations.shopify.connection import _validate_request
