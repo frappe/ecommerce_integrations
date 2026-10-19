@@ -78,6 +78,7 @@ class TestShopifyAccount(IntegrationTestCase):
 		self.assertEqual(
 			publish_realtime.call_args.args[0], "shopify.key.sync.all.products.one.myshopify.com"
 		)
+		self.assertEqual(publish_realtime.call_args.kwargs["user"], frappe.session.user)
 
 	def test_default_account_is_the_only_enabled_one(self):
 		make_account("one.myshopify.com", enabled=1)
