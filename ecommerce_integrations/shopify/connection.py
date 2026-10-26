@@ -23,7 +23,6 @@ from ecommerce_integrations.shopify.utils import (
 	create_shopify_log,
 	get_account_name,
 	get_default_account,
-	get_enabled_accounts,
 	get_shopify_account,
 	normalize_shop_url,
 )
@@ -147,8 +146,6 @@ def store_request_data() -> None:
 		hmac_header = frappe.get_request_header("X-Shopify-Hmac-Sha256")
 
 		shopify_account = _get_webhook_account(frappe.request)
-		if not shopify_account:
-			return
 		_validate_request(frappe.request, hmac_header, shopify_account)
 
 		data = json.loads(frappe.request.data)
@@ -207,9 +204,16 @@ def process_request(data, event, shopify_account=None):
 	)
 
 
+def get_webhook_secret(setting) -> str | None:
+	"""Secret Shopify signs the account's webhooks with: an OAuth app signs with its client secret."""
+	if setting.authentication_method == AUTH_METHOD_OAUTH:
+		return setting.get_password("client_secret", raise_exception=False)
+	return setting.shared_secret
+
+
 def _is_signed_by(req, shopify_account) -> bool:
 	"""Whether the request carries a valid signature made with the account's secret."""
-	secret_key = get_shopify_account(shopify_account).shared_secret
+	secret_key = get_webhook_secret(get_shopify_account(shopify_account))
 	hmac_header = req.headers.get("X-Shopify-Hmac-Sha256")
 	if not secret_key or not hmac_header:
 		return False

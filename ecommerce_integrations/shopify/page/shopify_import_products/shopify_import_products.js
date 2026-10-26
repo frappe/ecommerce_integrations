@@ -120,6 +120,15 @@ shopify.ProductImporter = class {
 		});
 	}
 
+	selectAccountFromRoute() {
+		const account = frappe.route_options?.shopify_account;
+		frappe.route_options = null;
+		if (account && account !== this.shopifyAccount) {
+			// the field's change handler reloads the products
+			this.accountField?.set_value(account);
+		}
+	}
+
 	addMarkup() {
 		const _markup = $(`
             <div class="row">
@@ -382,7 +391,10 @@ shopify.ProductImporter = class {
 			frappe.msgprint(__("Select a Shopify Account."));
 			return;
 		}
+		const account = this.shopifyAccount;
 		await this.checkSyncStatus();
+		// another account was selected meanwhile: do not import it unasked
+		if (account !== this.shopifyAccount) return;
 
 		if (this.syncRunning) {
 			frappe.msgprint(__("Sync already in progress"));

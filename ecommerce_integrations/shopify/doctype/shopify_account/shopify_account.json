@@ -85,6 +85,14 @@
    "label": "Authentication Details"
   },
   {
+   "default": "Static Token",
+   "description": "Use OAuth 2.0 Client Credentials only when the Dev Dashboard app and shop belong to the same Shopify organization",
+   "fieldname": "authentication_method",
+   "fieldtype": "Select",
+   "label": "Authentication Method",
+   "options": "Static Token\nOAuth 2.0 Client Credentials"
+  },
+  {
    "description": "eg: frappe.myshopify.com. Cannot be changed later: another shop needs its own account.",
    "fieldname": "shopify_url",
    "fieldtype": "Data",
@@ -438,7 +446,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 0,
  "links": [],
- "modified": "2026-10-09 15:00:00.000000",
+ "modified": "2026-10-26 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "shopify",
  "name": "Shopify Account",

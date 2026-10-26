@@ -141,8 +141,8 @@ def is_synced(product, shopify_account: str | None = None):
 	)
 
 
-@frappe.whitelist()
-def import_all_products(shopify_account=None):
+@frappe.whitelist(methods=["POST"])
+def import_all_products(shopify_account: str | None = None):
 	shopify_account = _get_account(shopify_account)
 	frappe.enqueue(
 		queue_sync_all_products,

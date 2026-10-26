@@ -11,7 +11,7 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils.password import get_decrypted_password, set_encrypted_password
 
 from ecommerce_integrations.patches import migrate_shopify_setting_to_account as migration
-from ecommerce_integrations.shopify.constants import ACCOUNT_DOCTYPE, MODULE_NAME
+from ecommerce_integrations.shopify.constants import ACCOUNT_DOCTYPE, EVENT_MAPPER, MODULE_NAME
 from ecommerce_integrations.shopify.order import get_tax_account_head
 from ecommerce_integrations.shopify.utils import get_default_account, resolve_account
 
@@ -79,6 +79,9 @@ class TestShopifyAccount(IntegrationTestCase):
 			publish_realtime.call_args.args[0], "shopify.key.sync.all.products.one.myshopify.com"
 		)
 		self.assertEqual(publish_realtime.call_args.kwargs["user"], frappe.session.user)
+
+	def test_short_shop_url_is_completed_to_the_myshopify_domain(self):
+		self.assertEqual(make_account("Short").name, "short.myshopify.com")
 
 	def test_default_account_is_the_only_enabled_one(self):
 		make_account("one.myshopify.com", enabled=1)
