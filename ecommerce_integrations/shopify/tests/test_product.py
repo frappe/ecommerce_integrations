@@ -1,7 +1,11 @@
 # Copyright (c) 2021, Frappe and Contributors
 # See LICENSE
 
+import json
+from unittest.mock import patch
+
 import frappe
+from erpnext.stock.utils import get_default_stock_uom
 
 from ecommerce_integrations.shopify.product import ShopifyProduct
 
@@ -24,6 +28,23 @@ class TestProduct(TestCase):
 
 		ecommerce_item_exists = frappe.db.exists("Ecommerce Item", {"erpnext_item_code": item.name})
 		self.assertTrue(bool(ecommerce_item_exists))
+
+	def test_sync_product_uses_default_stock_uom(self):
+		# on a German site _("Nos") is "Stk", which is not a UOM
+		product_dict = json.loads(self.load_fixture("single_product"))
+		# new IDs and no SKU, so the product isn't linked to the item from test_sync_single_product
+		product_dict["id"] = 6732194021531
+		product_dict["variants"][0].update(id=39933951901851, sku="")
+		self.fake("products/6732194021531", body=json.dumps(product_dict).encode())
+
+		with patch(
+			"ecommerce_integrations.shopify.product._",
+			side_effect=lambda msg, *args, **kwargs: "Stk" if msg == "Nos" else msg,
+		):
+			ShopifyProduct(product_id="6732194021531").sync_product()
+
+		item = ShopifyProduct(product_id="6732194021531").get_erpnext_item()
+		self.assertEqual(item.stock_uom, get_default_stock_uom())
 
 	def test_sync_product_with_variants(self):
 		self.fake("products/6704435495065", body=self.load_fixture("variant_product"))
