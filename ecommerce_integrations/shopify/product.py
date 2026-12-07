@@ -1,6 +1,7 @@
 from typing import Optional
 
 import frappe
+from erpnext.stock.utils import get_default_stock_uom
 from frappe import _, msgprint
 from frappe.utils import cint, cstr, now
 from frappe.utils.nestedset import get_root_of
@@ -222,7 +223,7 @@ class ShopifyProduct:
 			"item_group": self._get_item_group(product_dict.get("product_type")),
 			"has_variants": has_variant,
 			"attributes": attributes or [],
-			"stock_uom": product_dict.get("uom") or _("Nos"),
+			"stock_uom": product_dict.get("uom") or get_default_stock_uom(),
 			"sku": product_dict.get("sku") or _get_sku(product_dict),
 			"default_warehouse": warehouse,
 			"image": _get_item_image(product_dict),
@@ -271,7 +272,7 @@ class ShopifyProduct:
 					"title": product_dict.get("title", "").strip() + "-" + variant.get("title"),
 					"product_type": product_dict.get("product_type"),
 					"sku": variant.get("sku"),
-					"uom": template_item.stock_uom or _("Nos"),
+					"uom": template_item.stock_uom or get_default_stock_uom(),
 					"item_price": variant.get("price"),
 					"weight_unit": variant.get("weight_unit"),
 					"weight": variant.get("weight"),
