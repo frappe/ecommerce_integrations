@@ -8,6 +8,12 @@ sudo apt-get update
 sudo apt-get -y remove mysql-server mysql-client
 sudo apt-get -y install redis-server libcups2-dev mariadb-client -qq
 
+# MariaDB 11.4+ clients require TLS by default; the mariadb:10.6 service has none
+cat > ~/.my.cnf <<'EOF'
+[client]
+skip-ssl
+EOF
+
 pip install frappe-bench
 
 # Derive branches from the CI branch so satellite apps match the bench being tested.
