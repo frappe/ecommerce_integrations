@@ -106,6 +106,40 @@ class ShopifyCustomer(EcommerceCustomer):
 		super().create_customer_contact(contact_fields)
 
 
+def _resolve_country(shopify_address):
+	"""Map a Shopify address country to an existing ERPNext Country doc.
+
+	Shopify sends its own display names ("Saint Martin") which don't match the
+	ISO names seeded in the Country master ("Saint Martin (French part)"), so
+	Address link validation threw "Could not find Country: ..." and the whole
+	order sync rolled back. Prefer the ISO country_code Shopify also sends,
+	fall back to the exact name, and only create the Country master when
+	neither matches.
+	"""
+	name = shopify_address.get("country")
+	code = cstr(shopify_address.get("country_code")).lower()
+
+	if code:
+		matched = frappe.db.get_value("Country", {"code": code}, "country_name")
+		if matched:
+			return matched
+
+	if name and frappe.db.exists("Country", name):
+		return name
+
+	if name:
+		country = frappe.new_doc("Country")
+		country.country_name = name
+		if code:
+			country.code = code
+		try:
+			country.insert(ignore_permissions=True)
+		except frappe.DuplicateEntryError:
+			# created concurrently by another sync
+			pass
+	return name
+
+
 def _map_address_fields(shopify_address, customer_name, address_type, email):
 	"""returns dict with shopify address fields mapped to equivalent ERPNext fields"""
 	address_fields = {
@@ -117,7 +151,7 @@ def _map_address_fields(shopify_address, customer_name, address_type, email):
 		"city": shopify_address.get("city"),
 		"state": shopify_address.get("province"),
 		"pincode": shopify_address.get("zip"),
-		"country": shopify_address.get("country"),
+		"country": _resolve_country(shopify_address),
 		"email_id": email,
 	}
 
