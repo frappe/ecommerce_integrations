@@ -40,6 +40,10 @@ SUPPLIER_ID_FIELD = "shopify_supplier_id"
 ADDRESS_ID_FIELD = "shopify_address_id"
 ORDER_ITEM_DISCOUNT_FIELD = "shopify_item_discount"
 ITEM_SELLING_RATE_FIELD = "shopify_selling_rate"
+COMPANY_ID_FIELD = "shopify_company_id"
+COMPANY_LOCATION_ID_FIELD = "shopify_company_location_id"
+CONTACT_CUSTOMER_ID_FIELD = "shopify_customer_id"
+TAX_REGISTRATION_ID_FIELD = "shopify_tax_registration_id"
 
 # ERPNext already defines the default UOMs from Shopify but names are different
 WEIGHT_TO_ERPNEXT_UOM_MAP = {"kg": "Kg", "g": "Gram", "oz": "Ounce", "lb": "Pound"}
