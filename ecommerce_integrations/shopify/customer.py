@@ -50,7 +50,7 @@ class ShopifyCustomer(EcommerceCustomer):
 		email: str | None = None,
 	) -> None:
 		"""Create customer address(es) using Customer dict provided by shopify."""
-		address_fields = _map_address_fields(shopify_address, customer_name, address_type, email)
+		address_fields = map_address_fields(shopify_address, customer_name, address_type, email)
 		super().create_customer_address(address_fields)
 
 	def update_existing_addresses(self, customer):
@@ -78,7 +78,7 @@ class ShopifyCustomer(EcommerceCustomer):
 			self.create_customer_address(customer_name, shopify_address, address_type, email)
 		else:
 			exclude_in_update = ["address_title", "address_type"]
-			new_values = _map_address_fields(shopify_address, customer_name, address_type, email)
+			new_values = map_address_fields(shopify_address, customer_name, address_type, email)
 
 			old_address.update({k: v for k, v in new_values.items() if k not in exclude_in_update})
 			old_address.flags.ignore_mandatory = True
@@ -88,25 +88,30 @@ class ShopifyCustomer(EcommerceCustomer):
 		if not (shopify_customer.get("first_name") and shopify_customer.get("email")):
 			return
 
-		contact_fields = {
-			"status": "Passive",
-			"first_name": shopify_customer.get("first_name"),
-			"last_name": shopify_customer.get("last_name"),
-			"unsubscribed": not shopify_customer.get("accepts_marketing"),
-		}
-
-		if shopify_customer.get("email"):
-			contact_fields["email_ids"] = [{"email_id": shopify_customer.get("email"), "is_primary": True}]
-
-		phone_no = shopify_customer.get("phone") or shopify_customer.get("default_address", {}).get("phone")
-
-		if validate_phone_number(phone_no, throw=False):
-			contact_fields["phone_nos"] = [{"phone": phone_no, "is_primary_phone": True}]
-
-		super().create_customer_contact(contact_fields)
+		super().create_customer_contact(map_contact_fields(shopify_customer))
 
 
-def _map_address_fields(shopify_address, customer_name, address_type, email):
+def map_contact_fields(shopify_customer: dict[str, Any]) -> dict[str, Any]:
+	"""Contact fields for a Shopify customer dict."""
+	contact_fields = {
+		"status": "Passive",
+		"first_name": shopify_customer.get("first_name"),
+		"last_name": shopify_customer.get("last_name"),
+		"unsubscribed": not shopify_customer.get("accepts_marketing"),
+	}
+
+	if shopify_customer.get("email"):
+		contact_fields["email_ids"] = [{"email_id": shopify_customer.get("email"), "is_primary": True}]
+
+	phone_no = shopify_customer.get("phone") or (shopify_customer.get("default_address") or {}).get("phone")
+
+	if validate_phone_number(phone_no, throw=False):
+		contact_fields["phone_nos"] = [{"phone": phone_no, "is_primary_phone": True}]
+
+	return contact_fields
+
+
+def map_address_fields(shopify_address, customer_name, address_type, email):
 	"""returns dict with shopify address fields mapped to equivalent ERPNext fields"""
 	address_fields = {
 		"address_title": customer_name,
