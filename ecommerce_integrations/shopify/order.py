@@ -7,6 +7,12 @@ from frappe.utils import cint, cstr, flt, get_datetime, getdate, nowdate
 from shopify.collection import PaginatedIterator
 from shopify.resources import Order
 
+from ecommerce_integrations.shopify.company import (
+	CompanyCustomerConflictError,
+	get_b2b_party_details,
+	is_b2b_order,
+	sync_b2b_customer,
+)
 from ecommerce_integrations.shopify.connection import temp_shopify_session
 from ecommerce_integrations.shopify.constants import (
 	ACCOUNT_DOCTYPE,
@@ -48,24 +54,43 @@ def sync_sales_order(payload, request_id=None, shopify_account=None):
 	try:
 		setting = resolve_account(shopify_account, request_id)
 
-		shopify_customer = order.get("customer") if order.get("customer") is not None else {}
-		shopify_customer["billing_address"] = order.get("billing_address", "")
-		shopify_customer["shipping_address"] = order.get("shipping_address", "")
-		customer_id = shopify_customer.get("id")
-		if customer_id:
-			customer = ShopifyCustomer(customer_id=customer_id, shopify_account=setting)
-			if not customer.is_synced():
-				customer.sync_customer(customer=shopify_customer)
-			else:
-				customer.update_existing_addresses(shopify_customer)
+		if is_b2b_order(order):
+			sync_b2b_customer(order, setting)
+		else:
+			_sync_d2c_customer(order, setting)
 
 		create_items_if_not_exist(order, setting)
 
 		create_order(order, setting)
+	except CompanyCustomerConflictError as e:
+		create_shopify_log(status="Queued", exception=e, rollback=True)
+		# a new job sees the Customer the other order committed
+		frappe.enqueue(
+			method="ecommerce_integrations.shopify.order.sync_sales_order",
+			queue="short",
+			timeout=300,
+			is_async=True,
+			payload=payload,
+			request_id=request_id,
+			shopify_account=shopify_account,
+		)
 	except Exception as e:
 		create_shopify_log(status="Error", exception=e, rollback=True)
 	else:
 		create_shopify_log(status="Success")
+
+
+def _sync_d2c_customer(order, setting):
+	shopify_customer = order.get("customer") if order.get("customer") is not None else {}
+	shopify_customer["billing_address"] = order.get("billing_address", "")
+	shopify_customer["shipping_address"] = order.get("shipping_address", "")
+	customer_id = shopify_customer.get("id")
+	if customer_id:
+		customer = ShopifyCustomer(customer_id=customer_id, shopify_account=setting)
+		if not customer.is_synced():
+			customer.sync_customer(customer=shopify_customer)
+		else:
+			customer.update_existing_addresses(shopify_customer)
 
 
 def create_order(order, setting, company=None):
@@ -83,14 +108,10 @@ def create_order(order, setting, company=None):
 
 
 def create_sales_order(shopify_order, setting, company=None):
-	customer = setting.default_customer
-	if shopify_order.get("customer", {}):
-		if customer_id := shopify_order.get("customer", {}).get("id"):
-			customer = frappe.db.get_value("Customer", {CUSTOMER_ID_FIELD: customer_id}, "name")
-
 	so = frappe.db.get_value("Sales Order", {ORDER_ID_FIELD: shopify_order.get("id")}, "name")
 
 	if not so:
+		party_details = _get_party_details(shopify_order, setting)
 		items = get_order_items(
 			shopify_order.get("line_items"),
 			setting,
@@ -117,7 +138,7 @@ def create_sales_order(shopify_order, setting, company=None):
 				"naming_series": setting.sales_order_series or "SO-Shopify-",
 				ORDER_ID_FIELD: str(shopify_order.get("id")),
 				ORDER_NUMBER_FIELD: shopify_order.get("name"),
-				"customer": customer,
+				**party_details,
 				"transaction_date": getdate(shopify_order.get("created_at")) or nowdate(),
 				"delivery_date": getdate(shopify_order.get("created_at")) or nowdate(),
 				"company": setting.company,
@@ -144,6 +165,19 @@ def create_sales_order(shopify_order, setting, company=None):
 		so = frappe.get_doc("Sales Order", so)
 
 	return so
+
+
+def _get_party_details(shopify_order, setting) -> dict:
+	"""Customer fields for the Sales Order: the company for B2B orders, else the shopper."""
+	if is_b2b_order(shopify_order):
+		return get_b2b_party_details(shopify_order)
+
+	customer = setting.default_customer
+	customer_id = (shopify_order.get("customer") or {}).get("id")
+	if customer_id:
+		customer = frappe.db.get_value("Customer", {CUSTOMER_ID_FIELD: customer_id}, "name")
+
+	return {"customer": customer}
 
 
 def get_order_items(order_items, setting, delivery_date, taxes_inclusive):

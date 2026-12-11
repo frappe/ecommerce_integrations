@@ -21,6 +21,9 @@ from ecommerce_integrations.shopify.constants import (
 	ACCOUNT_DOCTYPE,
 	ADDRESS_ID_FIELD,
 	AUTH_METHOD_OAUTH,
+	COMPANY_ID_FIELD,
+	COMPANY_LOCATION_ID_FIELD,
+	CONTACT_CUSTOMER_ID_FIELD,
 	CUSTOMER_ID_FIELD,
 	FULLFILLMENT_ID_FIELD,
 	ITEM_SELLING_RATE_FIELD,
@@ -29,6 +32,7 @@ from ecommerce_integrations.shopify.constants import (
 	ORDER_NUMBER_FIELD,
 	ORDER_STATUS_FIELD,
 	SUPPLIER_ID_FIELD,
+	TAX_REGISTRATION_ID_FIELD,
 )
 from ecommerce_integrations.shopify.oauth import (
 	get_valid_access_token,
@@ -281,7 +285,17 @@ def setup_custom_fields():
 				insert_after="series",
 				read_only=1,
 				print_hide=1,
-			)
+			),
+			# unique: two concurrent orders from a new company must not create two customers
+			dict(
+				fieldname=COMPANY_ID_FIELD,
+				label="Shopify Company Id",
+				fieldtype="Data",
+				insert_after=CUSTOMER_ID_FIELD,
+				unique=1,
+				read_only=1,
+				print_hide=1,
+			),
 		],
 		"Supplier": [
 			dict(
@@ -301,7 +315,32 @@ def setup_custom_fields():
 				insert_after="fax",
 				read_only=1,
 				print_hide=1,
-			)
+			),
+			dict(
+				fieldname=COMPANY_LOCATION_ID_FIELD,
+				label="Shopify Company Location Id",
+				fieldtype="Data",
+				insert_after=ADDRESS_ID_FIELD,
+				read_only=1,
+				print_hide=1,
+			),
+			dict(
+				fieldname=TAX_REGISTRATION_ID_FIELD,
+				label="Tax Registration Id",
+				fieldtype="Data",
+				insert_after=COMPANY_LOCATION_ID_FIELD,
+				read_only=1,
+			),
+		],
+		"Contact": [
+			dict(
+				fieldname=CONTACT_CUSTOMER_ID_FIELD,
+				label="Shopify Customer Id",
+				fieldtype="Data",
+				insert_after="company_name",
+				read_only=1,
+				print_hide=1,
+			),
 		],
 		"Sales Order": [
 			dict(

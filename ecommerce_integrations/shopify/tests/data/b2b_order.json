@@ -1,0 +1,333 @@
+{
+ "admin_graphql_api_id": "gid://shopify/Order/1100000000001",
+ "app_id": null,
+ "billing_address": {
+  "address1": "151 O'Connor St",
+  "address2": null,
+  "city": "Ottawa",
+  "company": "Receiving Department",
+  "country": "Canada",
+  "country_code": "CA",
+  "first_name": "Test",
+  "last_name": "Buyer",
+  "name": "Test Buyer",
+  "phone": "+15555550100",
+  "province": "Ontario",
+  "province_code": "ON",
+  "zip": "K2P2L8"
+ },
+ "browser_ip": null,
+ "buyer_accepts_marketing": false,
+ "cancel_reason": null,
+ "cancelled_at": null,
+ "cart_token": null,
+ "checkout_token": null,
+ "client_details": null,
+ "closed_at": null,
+ "company": {
+  "id": 1100,
+  "location_id": 2100
+ },
+ "confirmation_number": null,
+ "confirmed": true,
+ "contact_email": "buyer@example.com",
+ "created_at": "2026-12-09T15:52:28+05:30",
+ "currency": "INR",
+ "current_shipping_price_set": {
+  "presentment_money": {
+   "amount": "0.00",
+   "currency_code": "CAD"
+  },
+  "shop_money": {
+   "amount": "0.00",
+   "currency_code": "INR"
+  }
+ },
+ "current_subtotal_price": "130.15",
+ "current_subtotal_price_set": {
+  "presentment_money": {
+   "amount": "2.00",
+   "currency_code": "CAD"
+  },
+  "shop_money": {
+   "amount": "130.15",
+   "currency_code": "INR"
+  }
+ },
+ "current_total_additional_fees_set": null,
+ "current_total_discounts": "0.00",
+ "current_total_discounts_set": {
+  "presentment_money": {
+   "amount": "0.00",
+   "currency_code": "CAD"
+  },
+  "shop_money": {
+   "amount": "0.00",
+   "currency_code": "INR"
+  }
+ },
+ "current_total_duties_set": null,
+ "current_total_price": "130.15",
+ "current_total_price_set": {
+  "presentment_money": {
+   "amount": "2.00",
+   "currency_code": "CAD"
+  },
+  "shop_money": {
+   "amount": "130.15",
+   "currency_code": "INR"
+  }
+ },
+ "current_total_tax": "0.00",
+ "current_total_tax_set": {
+  "presentment_money": {
+   "amount": "0.00",
+   "currency_code": "CAD"
+  },
+  "shop_money": {
+   "amount": "0.00",
+   "currency_code": "INR"
+  }
+ },
+ "customer": {
+  "admin_graphql_api_id": "gid://shopify/Customer/3100",
+  "created_at": "2025-04-21T16:12:30+05:30",
+  "currency": "CAD",
+  "default_address": {
+   "address1": "Box 42 - 151 O'Connor St",
+   "address2": null,
+   "admin_graphql_api_id": "gid://shopify/MailingAddress/4100",
+   "city": "Ottawa",
+   "company": null,
+   "country": "Canada",
+   "country_code": "CA",
+   "country_name": "Canada",
+   "customer_id": 3100,
+   "default": true,
+   "first_name": "Test",
+   "id": 4100,
+   "last_name": "Buyer",
+   "name": "Test Buyer",
+   "phone": "+15555550100",
+   "province": null,
+   "province_code": null,
+   "zip": "K2P2L8"
+  },
+  "email": "buyer@example.com",
+  "first_name": "Test",
+  "id": 3100,
+  "last_name": "Buyer",
+  "multipass_identifier": null,
+  "note": null,
+  "phone": "+15555550100",
+  "state": "disabled",
+  "tax_exempt": false,
+  "tax_exemptions": [],
+  "updated_at": "2026-12-09T15:52:29+05:30",
+  "verified_email": true
+ },
+ "customer_locale": "en",
+ "device_id": null,
+ "discount_applications": [],
+ "discount_codes": [],
+ "duties_included": false,
+ "email": "buyer@example.com",
+ "estimated_taxes": false,
+ "financial_status": "paid",
+ "fulfillment_status": null,
+ "fulfillments": [],
+ "id": 1100000000001,
+ "landing_site": null,
+ "landing_site_ref": null,
+ "line_item_groups": [],
+ "line_items": [
+  {
+   "admin_graphql_api_id": "gid://shopify/LineItem/5100",
+   "attributed_staffs": [],
+   "current_quantity": 1,
+   "discount_allocations": [],
+   "duties": [],
+   "fulfillable_quantity": 1,
+   "fulfillment_service": "manual",
+   "fulfillment_status": null,
+   "gift_card": false,
+   "grams": 0,
+   "id": 5100,
+   "name": "Mercury Mouse - red / sea / m",
+   "price": "130.15",
+   "price_set": {
+    "presentment_money": {
+     "amount": "2.00",
+     "currency_code": "CAD"
+    },
+    "shop_money": {
+     "amount": "130.15",
+     "currency_code": "INR"
+    }
+   },
+   "product_exists": true,
+   "product_id": 6100,
+   "properties": [],
+   "quantity": 1,
+   "requires_shipping": true,
+   "sales_line_item_group_id": null,
+   "sku": "B2B-TEST-SKU",
+   "tax_lines": [],
+   "taxable": true,
+   "title": "Mercury Mouse",
+   "total_discount": "0.00",
+   "total_discount_set": {
+    "presentment_money": {
+     "amount": "0.00",
+     "currency_code": "CAD"
+    },
+    "shop_money": {
+     "amount": "0.00",
+     "currency_code": "INR"
+    }
+   },
+   "variant_id": 7100,
+   "variant_inventory_management": "shopify",
+   "variant_title": "red / sea / m",
+   "vendor": "Test Vendor"
+  }
+ ],
+ "location_id": null,
+ "merchant_business_entity_id": null,
+ "merchant_of_record_app_id": null,
+ "name": "#B2B-TEST",
+ "note": null,
+ "note_attributes": [],
+ "number": 1,
+ "order_number": 1001,
+ "order_status_url": null,
+ "original_total_additional_fees_set": null,
+ "original_total_duties_set": null,
+ "payment_gateway_names": [
+  "manual"
+ ],
+ "payment_terms": null,
+ "phone": "+15555550100",
+ "po_number": null,
+ "presentment_currency": "CAD",
+ "processed_at": "2026-12-09T15:52:28+05:30",
+ "reference": null,
+ "referring_site": null,
+ "refunds": [],
+ "returns": [],
+ "shipping_address": {
+  "address1": "151 O'Connor St",
+  "address2": null,
+  "city": "Ottawa",
+  "company": "Receiving Department",
+  "country": "Canada",
+  "country_code": "CA",
+  "first_name": "Test",
+  "last_name": "Buyer",
+  "name": "Test Buyer",
+  "phone": "+15555550100",
+  "province": "Ontario",
+  "province_code": "ON",
+  "zip": "K2P 2L8"
+ },
+ "shipping_lines": [],
+ "source_identifier": null,
+ "source_name": "shopify_draft_order",
+ "source_url": null,
+ "subtotal_price": "130.15",
+ "subtotal_price_set": {
+  "presentment_money": {
+   "amount": "2.00",
+   "currency_code": "CAD"
+  },
+  "shop_money": {
+   "amount": "130.15",
+   "currency_code": "INR"
+  }
+ },
+ "tags": "",
+ "tax_exempt": false,
+ "tax_lines": [],
+ "taxes_included": true,
+ "test": false,
+ "token": null,
+ "total_cash_rounding_payment_adjustment_set": {
+  "presentment_money": {
+   "amount": "0.00",
+   "currency_code": "CAD"
+  },
+  "shop_money": {
+   "amount": "0.00",
+   "currency_code": "INR"
+  }
+ },
+ "total_cash_rounding_refund_adjustment_set": {
+  "presentment_money": {
+   "amount": "0.00",
+   "currency_code": "CAD"
+  },
+  "shop_money": {
+   "amount": "0.00",
+   "currency_code": "INR"
+  }
+ },
+ "total_discounts": "0.00",
+ "total_discounts_set": {
+  "presentment_money": {
+   "amount": "0.00",
+   "currency_code": "CAD"
+  },
+  "shop_money": {
+   "amount": "0.00",
+   "currency_code": "INR"
+  }
+ },
+ "total_line_items_price": "130.15",
+ "total_line_items_price_set": {
+  "presentment_money": {
+   "amount": "2.00",
+   "currency_code": "CAD"
+  },
+  "shop_money": {
+   "amount": "130.15",
+   "currency_code": "INR"
+  }
+ },
+ "total_outstanding": "0.00",
+ "total_price": "130.15",
+ "total_price_set": {
+  "presentment_money": {
+   "amount": "2.00",
+   "currency_code": "CAD"
+  },
+  "shop_money": {
+   "amount": "130.15",
+   "currency_code": "INR"
+  }
+ },
+ "total_shipping_price_set": {
+  "presentment_money": {
+   "amount": "0.00",
+   "currency_code": "CAD"
+  },
+  "shop_money": {
+   "amount": "0.00",
+   "currency_code": "INR"
+  }
+ },
+ "total_tax": "0.00",
+ "total_tax_set": {
+  "presentment_money": {
+   "amount": "0.00",
+   "currency_code": "CAD"
+  },
+  "shop_money": {
+   "amount": "0.00",
+   "currency_code": "INR"
+  }
+ },
+ "total_tip_received": "0.00",
+ "total_weight": 0,
+ "updated_at": "2026-12-09T15:52:30+05:30",
+ "user_id": null
+}
