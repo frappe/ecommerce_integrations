@@ -10,7 +10,7 @@ dynamic = ["version"]
 
 dependencies = [
     "ShopifyAPI==12.7.0",
-    "boto3~=1.28.10",
+    "boto3>=1.28.10,<2",
 ]
 
 [project.license]
