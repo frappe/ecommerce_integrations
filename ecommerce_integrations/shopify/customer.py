@@ -117,7 +117,7 @@ def _map_address_fields(shopify_address, customer_name, address_type, email):
 		"city": shopify_address.get("city"),
 		"state": shopify_address.get("province"),
 		"pincode": shopify_address.get("zip"),
-		"country": shopify_address.get("country"),
+		"country": _get_erpnext_country(shopify_address),
 		"email_id": email,
 	}
 
@@ -126,3 +126,17 @@ def _map_address_fields(shopify_address, customer_name, address_type, email):
 		address_fields["phone"] = phone
 
 	return address_fields
+
+
+def _get_erpnext_country(shopify_address):
+	"""Return the ERPNext Country for a Shopify address.
+
+	Shopify and ERPNext name some countries differently (Shopify sends
+	"Tanzania, United Republic Of", ERPNext has "Tanzania"), so match the
+	ISO country code first and fall back to the name.
+	"""
+	country_code = cstr(shopify_address.get("country_code")).lower()
+	if country_code and (country := frappe.db.get_value("Country", {"code": country_code})):
+		return country
+
+	return shopify_address.get("country")
