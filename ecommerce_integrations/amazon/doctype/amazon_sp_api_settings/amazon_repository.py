@@ -8,6 +8,7 @@ import urllib
 import dateutil
 import frappe
 from frappe import _
+from frappe.utils import flt
 
 from ecommerce_integrations.amazon.doctype.amazon_sp_api_settings.amazon_sp_api import (
 	SPAPI,
@@ -285,14 +286,16 @@ class AmazonRepository:
 			next_token = order_items_payload.get("NextToken")
 
 			for order_item in order_items_list:
-				if order_item.get("QuantityOrdered") > 0:
+				qty = order_item.get("QuantityOrdered")
+				if qty > 0:
 					final_order_items.append(
 						{
 							"item_code": self.get_item_code(order_item),
 							"item_name": order_item.get("SellerSKU"),
 							"description": order_item.get("Title"),
-							"rate": order_item.get("ItemPrice", {}).get("Amount", 0),
-							"qty": order_item.get("QuantityOrdered"),
+							# ItemPrice is the price of the whole line, not of one piece
+							"rate": flt(order_item.get("ItemPrice", {}).get("Amount")) / qty,
+							"qty": qty,
 							"stock_uom": "Nos",
 							"warehouse": warehouse,
 							"conversion_factor": 1.0,

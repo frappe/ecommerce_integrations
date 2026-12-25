@@ -5,7 +5,9 @@
 import json
 import os
 import time
+from copy import deepcopy
 from typing import ClassVar
+from unittest.mock import patch
 
 import frappe
 import responses
@@ -282,6 +284,21 @@ class TestAmazon(IntegrationTestCase):
 		amazon_repository = TestAmazonRepository()
 		sales_orders = amazon_repository.get_orders("2000-07-23")
 		self.assertEqual(len(sales_orders), 2)
+
+	def test_rate_is_the_price_of_one_piece(self):
+		order = DATA["get_orders_200"]["json"]["payload"]["Orders"][0] | {"AmazonOrderId": "TEST-QTY-3"}
+		response = deepcopy(DATA["get_order_items_200"])
+		order_item = response["json"]["payload"]["OrderItems"][0]
+		order_item["QuantityOrdered"] = 3
+		order_item["ItemPrice"]["Amount"] = "300.00"
+
+		with patch.dict(DATA, {"get_order_items_200": response}):
+			sales_order = TestAmazonRepository().create_sales_order(order)
+
+		item = frappe.get_doc("Sales Order", sales_order).items[0]
+		self.assertEqual(item.qty, 3)
+		self.assertEqual(item.rate, 100)
+		self.assertEqual(item.amount, 300)
 
 	def test_validate_credentials(self):
 		credentials = dict(
